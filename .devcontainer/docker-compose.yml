@@ -16,6 +16,7 @@ services:
       # 'cached' optimizes mount performance on macOS/Windows.
       - ..:/workspace:cached
       - test-elm-devcontainer:/home/container-user/.elm
+      - bibleguessr-development_bibleguessr-claude:/home/container-user/.claude
       # --- Alternative for Neovim config ---
       # Instead of COPY in Dockerfile, you could mount it here:
       # Ensure the source path '../.nvim' exists in your project root.
@@ -38,3 +39,5 @@ services:
     # You could explicitly set 'user: root' here if desired.
 volumes:
   test-elm-devcontainer:
+  bibleguessr-development_bibleguessr-claude:
+    external: true

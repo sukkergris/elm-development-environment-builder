@@ -40,8 +40,8 @@
 
   // The user VS Code should run as inside the service container.
   // Should match the user the service runs as (root in this case).
-  "remoteUser": "container-user"
-
+  "remoteUser": "container-user",
+  "postCreateCommand": "bash .devcontainer/post-container-build.sh"
   // Optional: Command to run after the Compose service container is created.
   // Useful for things like installing nvim plugins if config is copied/mounted.
   // "postCreateCommand": "nvim --headless '+Lazy! sync' +qa"
