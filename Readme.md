@@ -100,6 +100,8 @@ docker exec -it build-app-1 zsh
 
 ## 🚢 Releasing a New Image
 
+> For interactive developer documentation and the release checklist, see [docs/cutting-a-release/index.html](docs/cutting-a-release/index.html) or open [docs/index.html](docs/index.html) with VS Code Live Server (see [docs/README.md](docs/README.md)).
+
 Images are published to Docker Hub by GitHub Actions as one multi-platform tag (`linux/amd64` + `linux/arm64`). The version is `IMAGE_TAG` in [build/.env](build/.env), and the git tag must match it.
 
 | Workflow | Trigger | What it does |

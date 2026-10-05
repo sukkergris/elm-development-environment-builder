@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Elm Devcontainer — Developer Docs</title>
+    <link rel="stylesheet" href="shared/styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <span class="eyebrow">Elm Devcontainer</span>
+      <h1>Developer documentation</h1>
+      <p class="subtitle">
+        Operational guides, CI/CD architecture, and release procedures for the
+        Elm Devcontainer Foundation image.
+      </p>
+
+      <div class="callout">
+        <span class="callout-title">Scope</span>
+        <p>
+          This documentation provides practical developer instructions and design details for
+          maintaining, building, and publishing the Elm Devcontainer Foundation multi-platform image.
+        </p>
+      </div>
+
+      <h2>Documentation &amp; Guides</h2>
+      <div class="tag-filter" role="group" aria-labelledby="tag-filter-label" data-tag-filter hidden>
+        <span class="tag-filter-label" id="tag-filter-label">Filter by tag</span>
+        <div class="tag-filter-buttons" data-tag-filter-buttons></div>
+      </div>
+      <p class="tag-filter-status" role="status" data-tag-filter-status></p>
+      <div class="feature-grid" data-tag-filter-grid>
+        <a class="feature-card" href="cutting-a-release/index.html">
+          <h3>Cutting a release</h3>
+          <p>
+            The step-by-step checklist for shipping a release — updating
+            <code>IMAGE_TAG</code> in <span class="file-ref">build/.env</span>, pushing the git tag,
+            and publishing multi-platform images to Docker Hub.
+          </p>
+          <p class="card-tags">
+            <span class="tag">procedure</span>
+            <span class="tag tag-cicd">ci/cd</span>
+            <span class="tag">release</span>
+          </p>
+        </a>
+
+        <a class="feature-card" href="cicd/index.html">
+          <h3>CI/CD &amp; Release Pipeline</h3>
+          <p>
+            GitHub Actions workflow design, <code>check-tag</code> tag guard,
+            Docker Buildx Bake multi-platform orchestration, and local testing via Act.
+          </p>
+          <p class="card-tags">
+            <span class="tag">architecture</span>
+            <span class="tag tag-cicd">ci/cd</span>
+            <span class="tag">docker</span>
+          </p>
+        </a>
+      </div>
+
+      <footer class="page-footer">
+        <p>Elm Development Environment Builder &bull; Developer Documentation</p>
+      </footer>
+    </main>
+    <script src="shared/tag-filter.js"></script>
+  </body>
+</html>

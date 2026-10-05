@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CI/CD &amp; Release Pipeline — Elm Devcontainer Docs</title>
+    <link rel="stylesheet" href="../shared/styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <p class="breadcrumb"><a href="../index.html">← Developer docs</a></p>
+      <span class="eyebrow">Architecture</span>
+      <h1>CI/CD &amp; Release Pipeline</h1>
+      <p class="subtitle">
+        How GitHub Actions builds, tests, and publishes multi-platform container images
+        (<code>linux/amd64</code> and <code>linux/arm64</code>) to Docker Hub.
+      </p>
+
+      <div class="callout">
+        <span class="callout-title">Scope</span>
+        <p>
+          This document describes the design and orchestration of the CI/CD pipeline.
+          For the day-to-day release checklist and commands, see
+          <a href="../cutting-a-release/index.html">Cutting a release</a>.
+        </p>
+      </div>
+
+      <h2>Workflows at a glance</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Workflow</th>
+            <th>Trigger</th>
+            <th>Responsibility</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="file-ref">.github/workflows/ci.yml</span></td>
+            <td>Push to <code>main</code>, pull requests, manual dispatch</td>
+            <td>
+              Runs <code>task build:multi</code> to build both <code>linux/amd64</code> and
+              <code>linux/arm64</code> images without pushing.
+            </td>
+          </tr>
+          <tr>
+            <td><span class="file-ref">.github/workflows/release.yml</span></td>
+            <td>Push of tag <code>v*.*.*</code>, manual dispatch</td>
+            <td>
+              Verifies tag alignment via <code>check-tag</code>, executes <code>ci.yml</code>,
+              and pushes multi-platform manifest list via <code>docker-publish</code>.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>The Release Workflow: Three Gateways</h2>
+      <p>
+        The release pipeline (<span class="file-ref">.github/workflows/release.yml</span>)
+        is strictly linear. Nothing is pushed unless all upstream stages succeed:
+      </p>
+      <ol class="flow">
+        <li>
+          <strong><code>check-tag</code></strong>:
+          Executes <span class="file-ref">scripts/ci/check-release-tag.sh</span> against
+          <code>${{ github.ref_name }}</code>. It verifies that the pushed tag exactly matches
+          <code>v</code> concatenated with <code>IMAGE_TAG</code> from <span class="file-ref">build/.env</span>.
+          Fails immediately if they mismatch.
+        </li>
+        <li>
+          <strong><code>ci</code></strong>:
+          Calls the reusable <span class="file-ref">.github/workflows/ci.yml</span> workflow.
+          Sets up QEMU and Docker Buildx, then executes <code>task build:multi</code> across
+          both <code>linux/amd64</code> and <code>linux/arm64</code> targets.
+        </li>
+        <li>
+          <strong><code>docker-publish</code></strong>:
+          Authenticates to Docker Hub using repository secrets (<code>DOCKERHUB_ACCESSTOKEN_RW</code>)
+          and variable <code>DOCKER_USERNAME</code>, then invokes <code>task build:publish</code>
+          to push the multi-architecture manifest list.
+        </li>
+      </ol>
+
+      <h2>Multi-platform Build System</h2>
+      <p>
+        Multi-platform building is coordinated by <span class="file-ref">Taskfile.DOCKER.yml</span>
+        using Docker Buildx Bake and Compose:
+      </p>
+      <pre><code>BAKE: docker buildx bake -f docker-compose.yml --set '*.platform={{.IMAGE_PLATFORMS}}'</code></pre>
+      <p>
+        Where <code>IMAGE_PLATFORMS</code> is defined as <code>linux/amd64,linux/arm64</code>.
+        Because image names and build arguments are declared in
+        <span class="file-ref">build/docker-compose.yml</span> and loaded from
+        <span class="file-ref">build/.env</span>, local builds and CI runs follow identical execution paths.
+      </p>
+
+      <h2>Local CI testing with Act</h2>
+      <p>
+        Workflows can be validated locally using <a href="https://github.com/nektos/act">nektos/act</a>
+        via the tasks configured in <span class="file-ref">Taskfile.ACT.yml</span>:
+      </p>
+      <ul>
+        <li>
+          <strong><code>task act:ci</code></strong> &mdash; Runs <code>ci.yml</code> locally in an Ubuntu container.
+        </li>
+        <li>
+          <strong><code>task act:release:dry</code></strong> &mdash; Runs <code>release.yml</code> through
+          <code>check-tag</code> and <code>ci</code> without pushing to Docker Hub.
+        </li>
+        <li>
+          <strong><code>task act:release:full</code></strong> &mdash; Runs the full release workflow against local secrets.
+        </li>
+      </ul>
+
+      <h2>Required Secrets &amp; Variables</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>DOCKER_USERNAME</code></td>
+            <td>Variable (or secret)</td>
+            <td>Docker Hub username (e.g. <code>isuperman</code>)</td>
+          </tr>
+          <tr>
+            <td><code>DOCKERHUB_ACCESSTOKEN_RW</code></td>
+            <td>Secret</td>
+            <td>Personal access token with read/write permissions for Docker Hub</td>
+          </tr>
+          <tr>
+            <td><code>GITHUB_TOKEN</code></td>
+            <td>Secret (built-in)</td>
+            <td>GitHub Actions token for installing Task tooling and checkout</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <footer class="page-footer">
+        <p>&larr; Back to <a href="../index.html">Developer documentation</a></p>
+      </footer>
+    </main>
+  </body>
+</html>

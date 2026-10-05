@@ -281,6 +281,7 @@ elm-stuff/
 repl-temp-*
 # elm-make generated files
 index.html
+!docs/**
 # elm-test generated files
 tests/elm-stuff/
 # elm-watch generated files

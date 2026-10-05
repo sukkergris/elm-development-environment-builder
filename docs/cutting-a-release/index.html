@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cutting a release — Elm Devcontainer Docs</title>
+    <link rel="stylesheet" href="../shared/styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <p class="breadcrumb"><a href="../index.html">← Developer docs</a></p>
+      <span class="eyebrow">Procedure</span>
+      <h1>Cutting a release</h1>
+      <p class="subtitle">
+        The step-by-step checklist for publishing a new multi-platform container image:
+        bumping the version in <span class="file-ref">build/.env</span>, pushing the git tag,
+        and letting GitHub Actions build and publish to Docker Hub.
+      </p>
+
+      <div class="callout">
+        <span class="callout-title">Scope</span>
+        <p>
+          This is the practical operational checklist for cutting and shipping a release.
+          For the internal workings of the GitHub Actions workflows, multi-platform
+          manifests, and local Act emulation, see
+          <a href="../cicd/index.html">CI/CD &amp; Release Pipeline</a>.
+        </p>
+      </div>
+
+      <h2>Single source of truth: <code>IMAGE_TAG</code></h2>
+      <p>
+        The container image version is defined in exactly one place:
+      </p>
+      <ul>
+        <li>
+          <strong><code>IMAGE_TAG</code> in <span class="file-ref">build/.env</span></strong>
+          — the authoritative version string (e.g. <code>0.1.13</code>).
+        </li>
+      </ul>
+      <p>
+        Everything else derives from this value: the Git tag (<code>v&lt;IMAGE_TAG&gt;</code>),
+        the Docker Hub image tag, and the multi-platform build configuration.
+      </p>
+
+      <div class="callout limitation">
+        <span class="callout-title">The tag guard prevents accidental overwrites</span>
+        <p>
+          The <code>check-tag</code> job in
+          <span class="file-ref">.github/workflows/release.yml</span>
+          runs
+          <span class="file-ref">scripts/ci/check-release-tag.sh</span>
+          before any image is built or pushed. If the pushed Git tag does not match
+          <code>v</code> followed by <code>IMAGE_TAG</code> in <span class="file-ref">build/.env</span>,
+          the workflow halts immediately with an error, preventing mislabeled or unintentional releases.
+        </p>
+      </div>
+
+      <h2>The release checklist</h2>
+      <ol class="flow">
+        <li>
+          <strong>Verify changes locally first.</strong> Ensure all Dockerfile changes,
+          scripts, and tools build properly on your machine:
+          <pre><code>task build:multi   # or test locally with: task act:ci</code></pre>
+        </li>
+        <li>
+          <strong>Ensure your working branch is clean and merged to <code>main</code>.</strong>
+          Switch to <code>main</code> and pull the latest commits:
+          <pre><code>git switch main
+git pull</code></pre>
+        </li>
+        <li>
+          <strong>Bump the version.</strong> Edit
+          <span class="file-ref">build/.env</span>
+          and update <code>IMAGE_TAG</code> to the target version (e.g. <code>IMAGE_TAG=0.1.13</code>).
+        </li>
+        <li>
+          <strong>Commit and push the version bump to <code>main</code>:</strong>
+          <pre><code>git add build/.env
+git commit -m "release: v0.1.13"
+git push origin main</code></pre>
+        </li>
+        <li>
+          <strong>Create and push the release tag.</strong> Prefix the exact <code>IMAGE_TAG</code>
+          with a <code>v</code>:
+          <pre><code>git tag v0.1.13
+git push origin v0.1.13</code></pre>
+          Pushing this tag triggers the <code>release.yml</code> workflow.
+        </li>
+        <li>
+          <strong>Monitor the release workflow.</strong> Watch the workflow execution using
+          the GitHub CLI:
+          <pre><code>gh run watch</code></pre>
+          The pipeline executes three jobs in order:
+          <code>check-tag</code> &rarr; <code>ci</code> &rarr; <code>docker-publish</code>.
+        </li>
+        <li>
+          <strong>Verify the published multi-platform image.</strong> Once the workflow succeeds,
+          inspect the manifest on Docker Hub to confirm both <code>linux/amd64</code> and
+          <code>linux/arm64</code> were published:
+          <pre><code>docker buildx imagetools inspect isuperman/elm-devcontainer-foundation:0.1.13</code></pre>
+        </li>
+        <li>
+          <strong>Smoke-test the published container:</strong>
+          <pre><code>docker run --rm isuperman/elm-devcontainer-foundation:0.1.13 \
+  bash -c 'nvim --version | head -1 && elm --version && node --version && dotnet --list-runtimes'</code></pre>
+        </li>
+        <li>
+          <strong>Post-release update.</strong> Update the base image <code>FROM</code> directive in
+          <span class="file-ref">.devcontainer/Dockerfile.devmachine</span>
+          to reference the new release tag, and commit it:
+          <pre><code># In .devcontainer/Dockerfile.devmachine:
+# FROM isuperman/elm-devcontainer-foundation:0.1.13
+git add .devcontainer/Dockerfile.devmachine
+git commit -m "chore: bump devmachine base image to 0.1.13"
+git push origin main</code></pre>
+        </li>
+      </ol>
+
+      <h2>A worked example</h2>
+      <pre><code># 1. Update version in build/.env
+git add build/.env
+git commit -m "release: v0.1.13"
+git push origin main
+
+# 2. Tag and push trigger
+git tag v0.1.13
+git push origin v0.1.13
+
+# 3. Follow CI progress
+gh run watch
+
+# 4. Verify Docker Hub multi-arch manifest
+docker buildx imagetools inspect isuperman/elm-devcontainer-foundation:0.1.13
+
+# 5. Bump devmachine Dockerfile
+git add .devcontainer/Dockerfile.devmachine
+git commit -m "chore: bump devmachine base image to 0.1.13"
+git push origin main</code></pre>
+
+      <h2>Troubleshooting &amp; Recovery</h2>
+      <div class="card">
+        <h3><code>check-tag</code> failed</h3>
+        <p>
+          The tag pushed did not match <code>IMAGE_TAG</code> in <span class="file-ref">build/.env</span>.
+          Delete the bad tag locally and remotely:
+        </p>
+        <pre><code>git tag -d v0.1.13
+git push origin :refs/tags/v0.1.13</code></pre>
+        <p>Correct <span class="file-ref">build/.env</span> or tag with the matching version, and push again.</p>
+      </div>
+
+      <div class="card">
+        <h3>Build or publish failed</h3>
+        <p>
+          Inspect the error using GitHub CLI:
+        </p>
+        <pre><code>gh run view --log-failed</code></pre>
+        <p>
+          Fix the underlying issue on <code>main</code>, then force-update the tag to the fixed commit:
+        </p>
+        <pre><code>git tag -f v0.1.13
+git push -f origin v0.1.13</code></pre>
+      </div>
+
+      <h2>Implementation files</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="file-ref">build/.env</span></td>
+            <td>Authoritative source for <code>IMAGE_TAG</code>, <code>REPO_NAME</code>, and <code>DOCKER_USERNAME</code></td>
+          </tr>
+          <tr>
+            <td><span class="file-ref">scripts/ci/check-release-tag.sh</span></td>
+            <td>Guard script ensuring tag matches <code>v${IMAGE_TAG}</code></td>
+          </tr>
+          <tr>
+            <td><span class="file-ref">.github/workflows/release.yml</span></td>
+            <td>GitHub Actions release orchestration (checks tag, runs CI, publishes)</td>
+          </tr>
+          <tr>
+            <td><span class="file-ref">Taskfile.DOCKER.yml</span></td>
+            <td>Multi-platform buildx commands (<code>build:multi</code>, <code>build:publish</code>)</td>
+          </tr>
+          <tr>
+            <td><span class="file-ref">.devcontainer/Dockerfile.devmachine</span></td>
+            <td>Consumes published release as its base image</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <footer class="page-footer">
+        <p>&larr; Back to <a href="../index.html">Developer documentation</a></p>
+      </footer>
+    </main>
+  </body>
+</html>
