@@ -83,8 +83,8 @@ RUN curl -sSL https://dot.net/v1/dotnet-install.sh -o dotnet-install.sh && \
     rm dotnet-install.sh
 
 # Install Elm and tools (consolidated, removed unnecessary args)
-ENV ELM_VERSION=0.19.2
-ENV TASK_VERSION=v3.52.0
+ENV ELM_VERSION=0.19.3
+ENV TASK_VERSION=v3.54.0
 RUN case "${TARGETARCH}" in \
         amd64) ELM_ARCH="x64"; TASK_ARCH="amd64" ;; \
         arm64) ELM_ARCH="arm"; TASK_ARCH="arm64" ;; \
