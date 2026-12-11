@@ -62,9 +62,9 @@ ARG TARGETARCH
 # Install Neovim (pinned version)
 ENV NVIM_VERSION=v0.12.5
 RUN case "${TARGETARCH}" in \
-        amd64) NVIM_ARCH="x86_64" ;; \
-        arm64) NVIM_ARCH="arm64" ;; \
-        *) echo "Unsupported TARGETARCH: ${TARGETARCH}" && exit 1 ;; \
+    amd64) NVIM_ARCH="x86_64" ;; \
+    arm64) NVIM_ARCH="arm64" ;; \
+    *) echo "Unsupported TARGETARCH: ${TARGETARCH}" && exit 1 ;; \
     esac && \
     NVIM_FILE="nvim-linux-${NVIM_ARCH}.tar.gz" && \
     curl -fLO "https://github.com/neovim/neovim/releases/download/${NVIM_VERSION}/${NVIM_FILE}" && \
@@ -76,7 +76,8 @@ RUN case "${TARGETARCH}" in \
 # Install .NET SDK and runtimes (consolidated into one layer, fixed versions)
 RUN curl -sSL https://dot.net/v1/dotnet-install.sh -o dotnet-install.sh && \
     chmod +x dotnet-install.sh && \
-    ./dotnet-install.sh --version 10.0.302 --install-dir $DOTNET_ROOT && \
+    ./dotnet-install.sh --version 11.0.101 --install-dir $DOTNET_ROOT && \
+    ./dotnet-install.sh --runtime aspnetcore --version 10.0.16 --install-dir $DOTNET_ROOT && \
     ./dotnet-install.sh --runtime dotnet --version 8.0.29 --install-dir $DOTNET_ROOT && \
     ./dotnet-install.sh --runtime dotnet --version 9.0.18 --install-dir $DOTNET_ROOT && \
     # ./dotnet-install.sh --version 9.0.307 --install-dir $DOTNET_ROOT && \
@@ -86,15 +87,21 @@ RUN curl -sSL https://dot.net/v1/dotnet-install.sh -o dotnet-install.sh && \
 ENV ELM_VERSION=0.19.3
 ENV TASK_VERSION=v3.54.0
 RUN case "${TARGETARCH}" in \
-        amd64) ELM_ARCH="x64"; TASK_ARCH="amd64" ;; \
-        arm64) ELM_ARCH="arm"; TASK_ARCH="arm64" ;; \
-        *) echo "Unsupported TARGETARCH: ${TARGETARCH}" && exit 1 ;; \
+    amd64) ELM_ARCH="x64"; TASK_ARCH="amd64" ;; \
+    arm64) ELM_ARCH="arm"; TASK_ARCH="arm64" ;; \
+    *) echo "Unsupported TARGETARCH: ${TARGETARCH}" && exit 1 ;; \
     esac && \
     curl -fL -o elm.gz "https://github.com/elm/compiler/releases/download/${ELM_VERSION}/elm-${ELM_VERSION}-linux-${ELM_ARCH}.gz" && \
     gunzip elm.gz && \
     chmod +x elm && \
     mv elm /usr/local/bin/elm && \
     curl -fL "https://github.com/go-task/task/releases/download/${TASK_VERSION}/task_linux_${TASK_ARCH}.tar.gz" | tar -xz -C /usr/local/bin task
+
+# Coding agent (OpenRouter via `opencode auth login`). List: https://github.com/anomalyco/opencode/releases
+ARG OPENCODE_VERSION=2.4.3
+RUN OPENCODE_ARCH="$([ "$TARGETARCH" = amd64 ] && echo x64 || echo "$TARGETARCH")" && \
+    curl -fsSL "https://github.com/anomalyco/opencode/releases/download/v${OPENCODE_VERSION}/opencode-linux-${OPENCODE_ARCH}.tar.gz" \
+    | tar -xz -C /usr/local/bin --no-same-owner opencode
 
 # Switch to non-root user for remaining setup
 USER $USERNAME

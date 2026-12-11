@@ -3,7 +3,7 @@
 [![Elm 0.19.1](https://img.shields.io/badge/Elm-0.19.1-60B5CC?style=flat-square&logo=elm)](https://elm-lang.org/)
 [![Node.js 24.11.1](https://img.shields.io/badge/Node.js-24.11.1-339933?style=flat-square&logo=node.js)](https://nodejs.org/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=flat-square&logo=docker)](https://www.docker.com/)
-[![.NET SDK 10.0.100](https://img.shields.io/badge/.NET%20SDK-10.0.100-512BD4?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/)
+[![.NET SDK 11.0.101](https://img.shields.io/badge/.NET%20SDK-11.0.101-512BD4?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/)
 
 A containerized development environment for Elm projects, running on Debian 13 slim. This repository provides everything you need to start building Elm applications with a consistent, reproducible environment.
 
@@ -16,8 +16,9 @@ A containerized development environment for Elm projects, running on Debian 13 s
   - elm-watch (beta)
 - **Development Tools**:
   - Neovim 0.12.5
-  - .NET SDK 10.0.100
-  - .NET Runtime 8.0.18 and ASP.NET Core Runtime 9.x
+  - opencode 2.4.3
+  - .NET SDK 11.0.101
+  - .NET Runtime 8, 9 and ASP.NET Core Runtime 10
   - Node.js 24.11.1 via nvm
   - Git, SSH, and other essential utilities
   - ZSH with Oh-My-ZSH and Powerlevel10k theme
