@@ -18,7 +18,7 @@ set -Eeuo pipefail
 sudo chown -R container-user:container-user \
   "$HOME/.elm" \
   "$HOME/.claude" \
-  "$HOME/.continue" \
+  "$HOME/.cline" \
   "$HOME/.gemini" \
   "$HOME/.nuget" \
   "$HOME/.gh" 2>/dev/null || true
