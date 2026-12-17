@@ -30,6 +30,7 @@ RUN apt-get update && \
     make \
     git \
     openssh-client \
+    iputils-ping \
     xclip \
     ripgrep \
     build-essential \
