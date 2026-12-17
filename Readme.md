@@ -285,6 +285,7 @@ Edit the `build/Dockerfile` to add or modify tools and dependencies based on you
 - The Elm compiler and tools are available globally in the PATH
 - Dotnet tools can be accessed through the `dotnet` command
 - If a global dotnet tool requires .NET 8 (for example `sq`), the image includes `Microsoft.NETCore.App 8.0.18` at `/opt/dotnet`
+- Task is installed as `task` and symlinked to `go-task`, so a VS Code setting `"taskfile": { "path": "go-task" }` from an Arch host also works inside the container
 
 ## 🔒 Security Notes
 

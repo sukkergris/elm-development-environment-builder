@@ -95,7 +95,8 @@ RUN case "${TARGETARCH}" in \
     gunzip elm.gz && \
     chmod +x elm && \
     mv elm /usr/local/bin/elm && \
-    curl -fL "https://github.com/go-task/task/releases/download/${TASK_VERSION}/task_linux_${TASK_ARCH}.tar.gz" | tar -xz -C /usr/local/bin task
+    curl -fL "https://github.com/go-task/task/releases/download/${TASK_VERSION}/task_linux_${TASK_ARCH}.tar.gz" | tar -xz -C /usr/local/bin task && \
+    ln -s /usr/local/bin/task /usr/local/bin/go-task
 
 # Coding agent (OpenRouter via `opencode auth login`). List: https://github.com/anomalyco/opencode/releases
 ARG OPENCODE_VERSION=2.4.3

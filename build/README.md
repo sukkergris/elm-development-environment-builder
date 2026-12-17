@@ -26,6 +26,11 @@ task build:publish   # build both platforms and push IMAGE_TAG (requires docker 
 
 `task build:build` still builds for the host architecture only.
 
+# Tool symlinks
+
+The image provides `/usr/local/bin/go-task` as a symlink to `/usr/local/bin/task`, so
+both `task` and `go-task` run the same Task executable.
+
 # CI (GitHub Actions)
 
 - `.github/workflows/ci.yml` - on push to main / PR: `task build:multi` (no push)
