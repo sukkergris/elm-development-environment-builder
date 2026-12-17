@@ -32,6 +32,7 @@ RUN apt-get update && \
     openssh-client \
     iputils-ping \
     xclip \
+    wl-clipboard \
     ripgrep \
     build-essential \
     bash \
