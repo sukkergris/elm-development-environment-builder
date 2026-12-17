@@ -1,1 +1,1 @@
-FROM isuperman/elm-devcontainer-foundation:0.1.16
+FROM isuperman/elm-devcontainer-foundation:0.1.17
